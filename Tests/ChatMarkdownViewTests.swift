@@ -21,6 +21,15 @@ final class ChatMarkdownViewTests: XCTestCase {
         }
     }
 
+    func testOnlyWebAndMailLinksAreOpened() throws {
+        for allowed in ["https://example.com", "HTTP://example.com/a", "mailto:a@example.com"] {
+            XCTAssertTrue(ChatMarkdownView.isAllowedLinkScheme(try XCTUnwrap(URL(string: allowed))), allowed)
+        }
+        for blocked in ["javascript:alert(1)", "file:///etc/passwd", "tel:123", "luckyagent://pair", "relative/path"] {
+            XCTAssertFalse(ChatMarkdownView.isAllowedLinkScheme(try XCTUnwrap(URL(string: blocked))), blocked)
+        }
+    }
+
     #if os(macOS)
     func testCommonGFMProducesVisibleFormattedPixelsInsteadOfLiteralSource() throws {
         let formatted = try renderMarkdown(Self.commonGFM, scheme: .light)

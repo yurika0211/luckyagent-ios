@@ -58,7 +58,7 @@ private final class CompactionTestSocket: ChatSocket {
     var canSendChat = true
     var sent: [String] = []
     func disconnect() {}
-    func sendChat(message: String, attachments: [MediaAttachment]) -> String? {
+    func sendChat(message: String, attachments: [MediaAttachment], requestId: String) -> String? {
         guard canSendChat else { return nil }
         canSendChat = false
         sent.append(message)

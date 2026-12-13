@@ -25,8 +25,20 @@ struct ChatMarkdownView: View {
     var body: some View {
         Markdown(text.isEmpty ? "…" : text)
             .markdownTheme(theme)
+            // Message text can come from tool output or web pages. Loading an image would send a
+            // request to a URL the model or a page chose, so images are never fetched.
+            .markdownImageProvider(BlockedImageProvider())
+            .markdownInlineImageProvider(BlockedInlineImageProvider())
+            .environment(\.openURL, OpenURLAction { url in
+                Self.isAllowedLinkScheme(url) ? .systemAction : .discarded
+            })
             .textSelection(.enabled)
             .frame(maxWidth: expandsHorizontally ? .infinity : nil, alignment: .leading)
+    }
+
+    static func isAllowedLinkScheme(_ url: URL) -> Bool {
+        guard let scheme = url.scheme?.lowercased() else { return false }
+        return ["http", "https", "mailto"].contains(scheme)
     }
 
     private var theme: Theme {
@@ -92,5 +104,22 @@ struct ChatMarkdownView: View {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(content, forType: .string)
         #endif
+    }
+}
+
+private struct BlockedImageProvider: ImageProvider {
+    func makeImage(url: URL?) -> some View {
+        let label = url.map { "[图片未加载] \($0.absoluteString)" } ?? "[图片未加载]"
+        return Text(verbatim: label)
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .lineLimit(2)
+            .truncationMode(.middle)
+    }
+}
+
+private struct BlockedInlineImageProvider: InlineImageProvider {
+    func image(with url: URL, label: String) async throws -> Image {
+        throw URLError(.unsupportedURL)
     }
 }

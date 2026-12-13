@@ -171,7 +171,7 @@ private final class ModelTestSocket: ChatSocket {
     var cancelCount = 0
     var onSend: (() -> Void)?
     func disconnect() {}
-    func sendChat(message: String, attachments: [MediaAttachment]) -> String? {
+    func sendChat(message: String, attachments: [MediaAttachment], requestId: String) -> String? {
         guard canSendChat else { return nil }
         messages.append(message)
         canSendChat = false

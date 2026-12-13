@@ -244,7 +244,7 @@ final class AppModelHistoryTests: XCTestCase {
 private final class HistoryStopSocket: ChatSocket {
     var canSendChat: Bool { false }
     func disconnect() {}
-    func sendChat(message: String, attachments: [MediaAttachment]) -> String? { nil }
+    func sendChat(message: String, attachments: [MediaAttachment], requestId: String) -> String? { nil }
     func cancel() -> Bool { true }
     func sendApproval(requestId: String, provider: String, decision: String, input: String) -> Bool { false }
 }
