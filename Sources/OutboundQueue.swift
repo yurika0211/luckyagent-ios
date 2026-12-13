@@ -72,7 +72,6 @@ struct OutboundQueue: Equatable {
         var item = items.remove(at: index)
         item.status = .queued
         item.error = nil
-        item.requestId = nil
         let insertAt = items.firstIndex { $0.sessionId == item.sessionId && $0.status == .queued } ?? items.endIndex
         items.insert(item, at: insertAt)
     }

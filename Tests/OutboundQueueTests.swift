@@ -47,6 +47,17 @@ final class OutboundQueueTests: XCTestCase {
         XCTAssertNil(queue.item(id: "a")?.error)
     }
 
+    func testRetryKeepsTheRequestId() {
+        var queue = OutboundQueue()
+        queue.enqueue(item("a", session: "s1"))
+        queue.markSent(id: "a", requestId: "req-a")
+        queue.markFailed(id: "a", error: "断了")
+        queue.retry(id: "a")
+
+        XCTAssertEqual(queue.item(id: "a")?.status, .queued)
+        XCTAssertEqual(queue.item(id: "a")?.requestId, "req-a")
+    }
+
     func testRetryIgnoresItemsThatAreNotFailed() {
         var queue = OutboundQueue()
         queue.enqueue(item("a", session: "s1"))

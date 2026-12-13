@@ -70,9 +70,10 @@ final class SocketClient {
         onState(.closed, nil)
     }
 
-    func sendChat(message: String, attachments: [MediaAttachment]) -> String? {
+    /// `requestId` doubles as the envelope id. Callers pass the same one on every retry
+    /// of a message so the runtime can recognise a repeat.
+    func sendChat(message: String, attachments: [MediaAttachment], requestId id: String = UUID().uuidString) -> String? {
         guard canSendChat else { return nil }
-        let id = UUID().uuidString
         let outbound = ChatOutbound(id: id, sessionId: sessionId, data: ChatOutboundData(message: message, attachments: attachments))
         guard send(outbound, requestId: id) else { return nil }
         isRunning = true

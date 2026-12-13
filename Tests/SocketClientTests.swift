@@ -82,6 +82,18 @@ final class SocketClientTests: XCTestCase {
         client.disconnect()
     }
 
+    func testSendChatUsesTheCallerRequestIdAsEnvelopeId() async throws {
+        let harness = SocketHarness()
+        let client = harness.makeClient()
+        client.connect(sessionId: "one")
+        let connection = try XCTUnwrap(harness.connections.first)
+        await restore(connection)
+        XCTAssertEqual(client.sendChat(message: "hello", attachments: [], requestId: "stable-id"), "stable-id")
+        let messages = try connection.messages()
+        XCTAssertEqual(messages.last?["id"] as? String, "stable-id")
+        client.disconnect()
+    }
+
     func testSendFailureIsReportedEvenWhenReceiveFailedFirst() async throws {
         let harness = SocketHarness()
         let client = harness.makeClient()

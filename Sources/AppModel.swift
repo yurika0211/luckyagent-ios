@@ -5,7 +5,7 @@ import SwiftUI
 protocol ChatSocket: AnyObject {
     var canSendChat: Bool { get }
     func disconnect()
-    func sendChat(message: String, attachments: [MediaAttachment]) -> String?
+    func sendChat(message: String, attachments: [MediaAttachment], requestId: String) -> String?
     @discardableResult func cancel() -> Bool
     @discardableResult func sendApproval(requestId: String, provider: String, decision: String, input: String) -> Bool
 }
@@ -453,7 +453,7 @@ final class AppModel: ObservableObject {
             preview: preview,
             message: text,
             attachments: attachments,
-            requestId: nil,
+            requestId: UUID().uuidString,
             status: .queued,
             error: nil
         ))
@@ -480,7 +480,7 @@ final class AppModel: ObservableObject {
         outbound.markSending(id: item.id)
         assistantLineId = nil
         reasoningLineId = nil
-        guard let requestId = socket?.sendChat(message: item.message, attachments: item.attachments) else {
+        guard let requestId = socket?.sendChat(message: item.message, attachments: item.attachments, requestId: item.requestId ?? UUID().uuidString) else {
             outbound.markFailed(id: item.id, error: "发送失败，连接不在。")
             banner = "发送失败，连接不在。"
             return
